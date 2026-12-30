@@ -1,0 +1,46 @@
+services:
+  lab:
+    build: .
+    command: ["sentinelops", "lab", "--host", "0.0.0.0", "--db", "/app/data/lab.sqlite"]
+    volumes:
+      - lab-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/metrics', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  agent:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      LAB_URL: http://lab:8001
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-olmo2:7b}
+      SENTINELOPS_DATA: /app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - agent-data:/app/data
+    depends_on:
+      lab:
+        condition: service_healthy
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: ["monitoring"]
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      lab:
+        condition: service_healthy
+  ollama:
+    image: ollama/ollama:0.5.13
+    profiles: ["local-model"]
+    volumes:
+      - ollama-models:/root/.ollama
+volumes:
+  lab-data:
+  agent-data:
+  ollama-models:

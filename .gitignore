@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.env
+data/
+*.sqlite*
+benchmark-results*.json
+.DS_Store

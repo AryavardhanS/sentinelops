@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SentinelOps | Incident console</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true">S</span><span>SentinelOps</span></div>
+    <div class="environment"><span class="dot"></span> Local incident lab</div>
+    <a href="/openapi.json" target="_blank" rel="noopener">API schema ↗</a>
+  </header>
+  <div class="layout">
+    <aside>
+      <section class="launch">
+        <h2>New investigation</h2>
+        <form id="launch-form">
+          <label for="scenario">Simulated incident</label>
+          <select id="scenario" required></select>
+          <label for="planner">Investigation planner</label>
+          <select id="planner"><option value="demo">Offline demo (rules)</option><option value="ollama">Local Ollama (LLM)</option></select>
+          <p class="hint" id="planner-hint">Deterministic baseline, no model download.</p>
+          <button type="submit" class="primary" id="start">Start investigation</button>
+        </form>
+      </section>
+      <section class="history">
+        <h2>Recent investigations <span id="history-count"></span></h2>
+        <div id="history" class="history-list"></div>
+      </section>
+      <div class="aside-foot">Synthetic telemetry only. No production access.</div>
+    </aside>
+    <main>
+      <div class="head">
+        <div><p class="overline">Incident response</p><h1>Investigation console</h1></div>
+        <span id="status" class="status neutral">Ready</span>
+      </div>
+      <div id="error" class="error" hidden role="alert"></div>
+      <div id="loading" class="panel progress" hidden role="status"><span class="spinner"></span><div><b>Investigation running</b><p>Collecting telemetry and validating diagnostic evidence. Local inference can take a few minutes.</p></div></div>
+      <section id="empty" class="panel empty">
+        <div class="empty-icon">◎</div><h2>No active investigation</h2>
+        <p>Choose a synthetic incident and start an investigation to view diagnostic evidence, agent decisions and recovery checks.</p>
+      </section>
+      <div id="workspace" hidden>
+        <div class="metrics">
+          <div class="panel metric"><span>Read-only tool calls</span><b id="tool-count">—</b></div>
+          <div class="panel metric"><span>Agent rounds</span><b id="rounds">—</b></div>
+          <div class="panel metric"><span>Investigation time</span><b id="duration">—</b></div>
+          <div class="panel metric"><span>Planner</span><b id="mode">—</b></div>
+        </div>
+        <div class="panel diagnosis">
+          <div class="section-head"><h2>Diagnosis</h2><span id="run-id" class="mono muted"></span></div>
+          <h3 id="diagnosis">—</h3><p id="summary"></p>
+          <div id="citations" class="chips"></div>
+        </div>
+        <section class="panel review" id="review" hidden>
+          <div class="section-head"><h2>Remediation review</h2><span class="status warning">Human approval</span></div>
+          <h3 id="action"></h3><p id="action-description"></p>
+          <p class="hint">This executes a fixed action in the simulator, then checks recovery. It cannot change a real system.</p>
+          <form id="review-form"><label for="reviewer">Reviewer</label><input id="reviewer" required maxlength="80" placeholder="Your name"><div class="review-actions"><button type="submit" class="primary" id="approve">Approve in sandbox</button><button type="button" id="reject" class="secondary">Reject</button></div></form>
+        </section>
+        <section class="panel recovery" id="recovery" hidden>
+          <div class="section-head"><h2>Recovery verification</h2><span id="recovery-status" class="status"></span></div>
+          <div id="probes" class="chips"></div>
+          <p id="recovery-metrics"></p>
+        </section>
+        <div class="detail-grid">
+          <section class="panel"><div class="section-head"><h2>Evidence</h2><span id="evidence-count" class="muted"></span></div><div id="evidence" class="evidence-list"></div></section>
+          <section class="panel"><div class="section-head"><h2>Execution trace</h2></div><div id="trace" class="timeline"></div></section>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
